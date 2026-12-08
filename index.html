@@ -1,136 +1,333 @@
-<script type="text/javascript">
-        var gk_isXlsx = false;
-        var gk_xlsxFileLookup = {};
-        var gk_fileData = {};
-        function filledCell(cell) {
-          return cell !== '' && cell != null;
-        }
-        function loadFileData(filename) {
-        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
-            try {
-                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
-                var firstSheetName = workbook.SheetNames[0];
-                var worksheet = workbook.Sheets[firstSheetName];
-
-                // Convert sheet to JSON to filter blank rows
-                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
-                // Filter out blank rows (rows where all cells are empty, null, or undefined)
-                var filteredData = jsonData.filter(row => row.some(filledCell));
-
-                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
-                var headerRowIndex = filteredData.findIndex((row, index) =>
-                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
-                );
-                // Fallback
-                if (headerRowIndex === -1 || headerRowIndex > 25) {
-                  headerRowIndex = 0;
-                }
-
-                // Convert filtered JSON back to CSV
-                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
-                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
-                return csv;
-            } catch (e) {
-                console.error(e);
-                return "";
-            }
-        }
-        return gk_fileData[filename] || "";
-        }
-        </script><!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="vi" data-lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Phan Danh Dat - Portfolio</title>
-    <link rel="stylesheet" href="styles.css">
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phan Danh Đạt, AI Engineer</title>
+  <meta name="description" content="Phan Danh Đạt, AI Engineer ở Hà Nội: chatbot, agent và RAG cho LLM. Thực tập AI Engineer tại VinFast, tác giả DatGold-CodingAgent.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Phan Danh Đạt, AI Engineer">
+  <meta property="og:description" content="Chatbot, agent và RAG cho LLM. Thực tập AI Engineer tại VinFast, tác giả DatGold-CodingAgent.">
+  <meta name="theme-color" content="#000319">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23CBACF9'/%3E%3Cstop offset='1' stop-color='%236D5BD0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23000319'/%3E%3Ctext x='16' y='22.5' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='17' fill='url(%23g)'%3E%C4%90%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      var lang;
+      try { lang = localStorage.getItem('lang'); } catch (e) {}
+      if (lang !== 'vi' && lang !== 'en') {
+        lang = /^vi\b/i.test(navigator.language || '') ? 'vi' : 'en';
+      }
+      document.documentElement.setAttribute('data-lang', lang);
+      document.documentElement.lang = lang;
+    })();
+  </script>
 </head>
 <body>
-    <div id="particles-js"></div>
-    <div class="container">
-        <nav id="navigation" class="navigation">
-            <a href="#about" data-translate="navAbout">About</a>
-            <a href="#projects" data-translate="navProjects">Projects</a>
-            <a href="#certificates" data-translate="navCertificates">Certificates</a>
-            <a href="#skills" data-translate="navSkills">Skills</a>
-            <a href="#contact" data-translate="navContact">Contact</a>
-        </nav>
+  <a class="skip" href="#about"><span lang="vi">Tới nội dung chính</span><span lang="en">Skip to content</span></a>
 
-        <header id="header" class="header parallax reveal">
-            <h1>PHAN DANH DAT</h1>
-            <div class="since">SINCE 2002</div>
-            <p data-translate="headerDesc">DATA ANALYST & DEVELOPER</p>
-            <div class="location">
-                <span id="time"></span> VIETNAM, 
-                <a href="#" onclick="updateLanguage('vi')">Tiếng Việt</a>
-                <a href="#" onclick="updateLanguage('en')">English</a>
-            </div>
-        </header>
+  <!-- Floating navigation: hides while scrolling down, comes back when scrolling up. -->
+  <nav class="nav" aria-label="Menu">
+    <a href="#about"><span lang="vi">Giới thiệu</span><span lang="en">About</span></a>
+    <a href="#projects"><span lang="vi">Dự án</span><span lang="en">Projects</span></a>
+    <a href="#experience"><span lang="vi">Kinh nghiệm</span><span lang="en">Experience</span></a>
+    <a href="#contact"><span lang="vi">Liên hệ</span><span lang="en">Contact</span></a>
+    <button type="button" class="nav-lang" data-lang-toggle>EN</button>
+  </nav>
 
-        <section id="about" class="about reveal">
-            <h2 class="section-title" data-translate="aboutTitle">Who Am I</h2>
-            <p data-translate="aboutP1">I am Phan Danh Dat, a Computer Science student at Thang Long University, driven by data, LLM, AI, ML, and DL. As a data analyst and data scientist, I aim to transform raw data into actionable insights that drive change.</p>
-            <p data-translate="aboutP2">Movement, both in work and life, keeps me inspired—whether it's hitting the gym, swimming, or staying active. I believe that maintaining energy and adaptability fuels creativity and problem-solving.</p>
-            <p data-translate="aboutP3">I thrive in dynamic environments, always eager to learn, adapt, and innovate in the fast-evolving world of technology.</p>
-        </section>
-
-        <section id="projects" class="reveal">
-            <h2 class="section-title" data-translate="projectsTitle">Personal Projects</h2>
-            <div class="project-list reveal">
-                <div class="project-card">
-                    <h3 data-translate="project4Title">Risk Credit <a href="https://github.com/pddczpl/risk_credit" class="github-link">GitHub</a></h3>
-                    <p data-translate="project4Desc">Analyzing and Predicting Customer Default Risk to Reduce Non-Performing Loan Rates.</p>
-                </div>
-                <div class="project-card">
-                    <h3 data-translate="project1Title">API AQI <a href="https://github.com/pddczpl/API_AQI" class="github-link">GitHub</a></h3>
-                    <p data-translate="project1Desc">Developed a system to monitor air quality (AQI - Air Quality Index) in Hanoi, predicting AQI for the next 24 hours.</p>
-                </div>
-                <div class="project-card">
-                    <h3 data-translate="project2Title">Credit Card Fraud Detection <a href="https://github.com/pddczpl/Credit_Card_Fraud_Detection" class="github-link">GitHub</a></h3>
-                    <p data-translate="project2Desc">Analysis to predict fraudulent credit card transactions helping banks reduce financial losses and protect customers.</p>
-                </div>
-                <div class="project-card">
-                    <h3 data-translate="project3Title">Credit Card Clustering <a href="https://github.com/pddczpl/credit_card_clustering" class="github-link">GitHub</a></h3>
-                    <p data-translate="project3Desc">Customer segmentation analysis to design loyalty programs.</p>
-                </div>
-                <div class="project-card">
-                    <h3 data-translate="project5Title">Revenue Forecast <a href="https://github.com/pddczpl/revenue_forecast" class="github-link">GitHub</a></h3>
-                    <p data-translate="project5Desc">Revenue prediction for the next 12 months and analyzing interest rates, inflation impact.</p>
-                </div>
-            </div>
-        </section>
-
-        <section id="certificates" class="certificates reveal">
-            <h2 class="section-title" data-translate="certificatesTitle">Certificates</h2>
-            <ul>
-                <li><a href="https://coursera.org/share/75ffff2976d40df560d771336347a38c">Google Data Analytics</a></li>
-                <li><a href="https://coursera.org/share/bc0b475a764d1e367dca83b38477c725">Google Business Intelligence</a></li>
-            </ul>
-        </section>
-
-        <section id="skills" class="skills reveal">
-            <h2 class="section-title" data-translate="skillsTitle">Skills</h2>
-            <ul>
-                <li>Python</li>
-                <li>R</li>
-                <li>SQL</li>
-                <li>Microsoft Excel</li>
-                <li>Power BI</li>
-                <li>Data Analysis</li>
-                <li>Data Visualization</li>
-                <li>Machine Learning</li>
-                <li>Deep Learning</li>
-            </ul>
-        </section>
-
-        <footer id="contact" class="footer reveal">
-            <p><i class="fas fa-envelope"></i> Email: <a href="mailto:phandanhdattt@gmail.com">phandanhdattt@gmail.com</a></p>
-            <p><i class="fab fa-linkedin"></i> LinkedIn: <a href="https://linkedin.com/in/czparklin">czparklin</a></p>
-            <p><i class="fas fa-phone"></i> Phone: <a href="tel:0383868402">0383868402</a></p>
-        </footer>
+  <!-- Hero -->
+  <header class="hero" id="top">
+    <div class="spotlights" aria-hidden="true">
+      <svg class="spot spot-1" viewBox="0 0 3787 2842" fill="none"><g filter="url(#blur-a)"><ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="#fff" fill-opacity="0.21"/></g><defs><filter id="blur-a" x="0.86" y="0.84" width="3785.16" height="2840.26" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="151"/></filter></defs></svg>
+      <svg class="spot spot-2" viewBox="0 0 3787 2842" fill="none"><g filter="url(#blur-b)"><ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="#CBACF9" fill-opacity="0.26"/></g><defs><filter id="blur-b" x="0.86" y="0.84" width="3785.16" height="2840.26" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="151"/></filter></defs></svg>
+      <svg class="spot spot-3" viewBox="0 0 3787 2842" fill="none"><g filter="url(#blur-c)"><ellipse cx="1924.71" cy="273.501" rx="1924.71" ry="273.501" transform="matrix(-0.822377 -0.568943 -0.568943 0.822377 3631.88 2291.09)" fill="#3B82F6" fill-opacity="0.22"/></g><defs><filter id="blur-c" x="0.86" y="0.84" width="3785.16" height="2840.26" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="151"/></filter></defs></svg>
     </div>
-    <script src="script.js"></script>
+    <div class="grid-bg" aria-hidden="true"></div>
+
+    <div class="hero-inner">
+      <p class="hero-eyebrow"><span lang="vi">AI Engineer tại Hà Nội</span><span lang="en">AI engineer in Hanoi</span></p>
+      <h1 class="reveal" lang="vi" data-accent-from="5">Biến LLM thành hệ thống trả lời đúng, có nguồn</h1>
+      <h1 class="reveal" lang="en" data-accent-from="5">Turning LLMs into systems that answer right, with sources</h1>
+      <p class="hero-sub" lang="vi">Xin chào, tôi là Phan Danh Đạt. Tôi làm chatbot, agent và RAG cho LLM.</p>
+      <p class="hero-sub" lang="en">Hi, I'm Phan Danh Dat. I build chatbots, agents and RAG systems on LLMs.</p>
+      <div class="hero-actions">
+        <a class="magic" href="#projects"><span class="magic-spin" aria-hidden="true"></span><span class="magic-inner"><span lang="vi">Xem dự án</span><span lang="en">See my work</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14.6 9.4 21.5 12l-6.9 2.6L12 21.5l-2.6-6.9L2.5 12l6.9-2.6Z"/></svg></span></a>
+        <a class="ghost" href="Phan_Danh_Dat_CV.pdf" target="_blank" rel="noopener"><span lang="vi">Tải CV (PDF)</span><span lang="en">CV (PDF, in Vietnamese)</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- About: bento grid -->
+    <section class="section" id="about" aria-label="About">
+      <div class="bento">
+        <article class="cell cell-1">
+          <div class="cell-glow" aria-hidden="true"></div>
+          <div class="cell-1-body">
+            <h2 class="cell-title" lang="vi">Ở VinFast, tôi xây chatbot mà mọi con số đều có nguồn</h2>
+            <h2 class="cell-title" lang="en">At VinFast I built a chatbot where every number has a source</h2>
+            <p class="cell-text" lang="vi">Model chỉ hiểu câu hỏi và gọi tool; số liệu do code lấy từ bảng dữ liệu có trích dẫn trang. Thử trên 10 model, không có con số nào thiếu nguồn.</p>
+            <p class="cell-text" lang="en">The model only reads the question and calls tools; numbers come from a page-cited data table through code. Across 10 models tested, no number came without a source.</p>
+            <ul class="stats">
+              <li><b>102/102</b><span lang="vi">câu bộ chuẩn đúng</span><span lang="en">standard questions right</span></li>
+              <li><b>40/40</b><span lang="vi">câu bộ khó đúng</span><span lang="en">hard questions right</span></li>
+              <li><b>624/624</b><span lang="vi">file mô phỏng hợp lệ</span><span lang="en">valid simulation files</span></li>
+              <li><b>9.500+</b><span lang="vi">test tự động</span><span lang="en">automated tests</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="cell cell-2">
+          <canvas class="globe" width="560" height="560" aria-hidden="true"></canvas>
+          <h2 class="cell-title cell-2-title" lang="vi">Ở Hà Nội, làm việc được với nhóm ở mọi múi giờ</h2>
+          <h2 class="cell-title cell-2-title" lang="en">Based in Hanoi, happy to work across time zones</h2>
+        </article>
+
+        <article class="cell cell-3">
+          <div class="cell-3-text">
+            <p class="cell-kicker"><span lang="vi">Tôi dùng hằng ngày</span><span lang="en">What I use every day</span></p>
+            <h2 class="cell-title"><span lang="vi">Công cụ của tôi</span><span lang="en">My stack</span></h2>
+          </div>
+          <div class="chips" aria-label="Stack">
+            <ul class="chip-col">
+              <li>Python</li><li>LangGraph</li><li>RAG</li><li class="chip-empty" aria-hidden="true"></li>
+            </ul>
+            <ul class="chip-col chip-col-2">
+              <li class="chip-empty" aria-hidden="true"></li><li>MCP</li><li>FastAPI</li><li>PyTorch</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="cell cell-4">
+          <div class="cell-4-grid" aria-hidden="true"></div>
+          <h2 class="cell-title" lang="vi">Đã hoàn thành Chương trình AI thực chiến Khóa IV của Vingroup và VinUni</h2>
+          <h2 class="cell-title" lang="en">Completed the Vingroup and VinUni Applied AI Talent Program, intake IV</h2>
+        </article>
+
+        <article class="cell cell-5">
+          <pre class="code-bg" aria-hidden="true"><code>agent.run(task, {
+  worktree: "fix/calc",
+  approve: "review",
+  tools: ["read", "edit", "shell", "git"],
+});
+// diff ready: 1 file changed
+// waiting for your approval…</code></pre>
+          <div class="cell-5-text">
+            <p class="cell-kicker"><span lang="vi">Đang xây</span><span lang="en">Currently building</span></p>
+            <h2 class="cell-title" lang="vi">DatGold-CodingAgent, agent lập trình mã nguồn mở cho Windows</h2>
+            <h2 class="cell-title" lang="en">DatGold-CodingAgent, an open-source coding agent for Windows</h2>
+          </div>
+        </article>
+
+        <article class="cell cell-6">
+          <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <h2 class="cell-title cell-6-title" lang="vi">Bạn cần AI Engineer cho một dự án LLM?</h2>
+          <h2 class="cell-title cell-6-title" lang="en">Need an AI engineer for an LLM project?</h2>
+          <button type="button" class="magic magic-sm" data-copy-email="phandanhdattt@gmail.com">
+            <span class="magic-spin" aria-hidden="true"></span>
+            <span class="magic-inner">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h9a2 2 0 0 1 2 2v11h-2V5H8V3Zm-3 4h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm0 2v10h9V9H5Z"/></svg>
+              <span class="copy-label" data-idle-vi="Sao chép email" data-idle-en="Copy my email" data-done-vi="Đã sao chép email" data-done-en="Email copied">Sao chép email</span>
+            </span>
+          </button>
+          <p class="copy-status" role="status" aria-live="polite"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <h2 class="heading" id="projects-title">
+        <span lang="vi">Những dự án <em>tôi đã làm</em></span><span lang="en">A selection of <em>my projects</em></span>
+      </h2>
+
+      <div class="projects">
+        <article class="pin pin-wide">
+          <a class="pin-label" href="https://github.com/pddczpl/DatGold-CodingAgent" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">github.com/pddczpl/DatGold-CodingAgent</a>
+          <span class="pin-line" aria-hidden="true"></span><span class="pin-rings" aria-hidden="true"><i></i><i></i></span>
+          <div class="pin-card">
+            <div class="shot shot-photo">
+              <img src="datgold.webp" width="1200" height="727" loading="lazy"
+                   alt="DatGold-CodingAgent: khung chat ở giữa, bên phải là Git diff của thay đổi agent vừa làm và các điểm khôi phục">
+            </div>
+            <h3>DatGold-CodingAgent</h3>
+            <p lang="vi">Agent lập trình mã nguồn mở cho Windows. LLM đọc repo, sửa file, chạy lệnh và xem lại thay đổi Git, còn mọi thao tác ghi đều chờ người dùng duyệt theo 4 mức quyền. Mỗi việc chạy trong một Git worktree riêng; dùng được API OpenAI, Anthropic, Gemini hoặc model tại máy (Ollama, LM Studio). Đã phát hành 31 bản, bản cập nhật được kiểm chữ ký ECDSA trước khi cài.</p>
+            <p lang="en">An open-source coding agent for Windows. The LLM reads the repository, edits files, runs commands and reviews Git changes, and every write waits for the user's approval under 4 permission levels. Each task runs in its own Git worktree; it works with OpenAI, Anthropic and Gemini APIs or local models (Ollama, LM Studio). 31 releases so far, with updates whose ECDSA signature is checked before they install.</p>
+            <div class="pin-foot">
+              <ul class="techs" aria-label="Technologies"><li>C#</li><li>WebView2</li><li>Node.js</li><li>TypeScript</li><li>MCP</li></ul>
+              <p class="pin-links">
+                <a href="https://github.com/pddczpl/DatGold-CodingAgent" target="_blank" rel="noopener"><span lang="vi">Mã nguồn</span><span lang="en">Source</span> <span aria-hidden="true">↗</span></a>
+                <a href="https://github.com/pddczpl/DatGold-CodingAgent/releases/latest" target="_blank" rel="noopener"><span lang="vi">Tải bản cài</span><span lang="en">Download</span> <span aria-hidden="true">↗</span></a>
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="pin">
+          <span class="pin-label" aria-hidden="true"><span lang="vi">Thực tập tại VinFast</span><span lang="en">Internship at VinFast</span></span>
+          <span class="pin-line" aria-hidden="true"></span><span class="pin-rings" aria-hidden="true"><i></i><i></i></span>
+          <div class="pin-card">
+            <div class="shot shot-chat" aria-hidden="true">
+              <div class="bubble bubble-q"><span lang="vi">Thông số bài thử này là bao nhiêu?</span><span lang="en">What are the parameters of this test?</span></div>
+              <div class="bubble bubble-a">
+                <i class="line"></i><i class="line line-short"></i>
+                <span class="cite"><span lang="vi">Nguồn: protocol, mục và trang in</span><span lang="en">Source: protocol, section and printed page</span></span>
+                <span class="file">scenario.xosc</span>
+              </div>
+            </div>
+            <h3><span lang="vi">Chatbot tra cứu bài thử an toàn xe (NCAP)</span><span lang="en">Car-safety test chatbot (NCAP)</span></h3>
+            <p lang="vi">Cùng một bạn trong nhóm, tôi xây chatbot giúp kỹ sư tra thông số 9 protocol NCAP (650 trường hợp thử) và sinh file mô phỏng OpenSCENARIO cho từng bài, thay cho việc đọc PDF và chép số bằng tay. RAG lai BM25 và embedding trích đoạn giải thích kèm số trang. Model mặc định đúng 102/102 câu bộ chuẩn và 40/40 câu bộ khó; trên simulator esmini, quỹ đạo lệch tối đa 0,32 mm.</p>
+            <p lang="en">With one teammate I built a chatbot that lets engineers look up the parameters of 9 NCAP protocols (650 test cases) and generate an OpenSCENARIO simulation file for each test, instead of reading PDFs and copying numbers by hand. Hybrid RAG (BM25 plus embeddings) quotes the explaining passage with its page. The default model answered 102/102 standard and 40/40 hard questions; in the esmini simulator the path was at most 0.32 mm off.</p>
+            <div class="pin-foot">
+              <ul class="techs" aria-label="Technologies"><li>Python</li><li>RAG</li><li>Tool calling</li><li>OpenSCENARIO</li><li>esmini</li></ul>
+              <p class="pin-note"><span lang="vi">Mã nguồn nội bộ. Kết quả mô phỏng, không phải kết quả thử NCAP chính thức.</span><span lang="en">Internal code. Simulation results, not official NCAP test results.</span></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="pin">
+          <a class="pin-label" href="https://github.com/pddczpl/Home_Credit_Default_Risk" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">github.com/pddczpl/Home_Credit_Default_Risk</a>
+          <span class="pin-line" aria-hidden="true"></span><span class="pin-rings" aria-hidden="true"><i></i><i></i></span>
+          <div class="pin-card">
+            <div class="shot shot-risk" aria-hidden="true">
+              <div class="risk-bars"><i style="--h:28%"></i><i style="--h:44%"></i><i style="--h:60%"></i><i style="--h:78%"></i><i style="--h:96%"></i></div>
+              <p class="risk-auc"><b>0,7877</b><span>ROC AUC</span></p>
+            </div>
+            <h3><a href="https://www.kaggle.com/competitions/home-credit-default-risk" target="_blank" rel="noopener">Home Credit Default Risk</a></h3>
+            <p lang="vi">Dự đoán khách hàng không trả được nợ trên dữ liệu Home Credit. Làm sạch và tổng hợp đặc trưng từ nhiều bảng bằng Spark, stacking LightGBM và XGBoost tinh chỉnh bằng Optuna, hiệu chỉnh xác suất bằng Isotonic Regression. Đạt ROC AUC 0,7877 trên tập kiểm định; SHAP giải thích từng quyết định và chia khách hàng thành 5 cấp rủi ro.</p>
+            <p lang="en">Predicts which customers will not repay, on the Home Credit data. Features are cleaned and joined from many tables with Spark; stacked LightGBM and XGBoost are tuned with Optuna and calibrated with isotonic regression. ROC AUC 0.7877 on the validation set; SHAP explains each decision and customers are split into 5 risk levels.</p>
+            <div class="pin-foot">
+              <ul class="techs" aria-label="Technologies"><li>Spark</li><li>LightGBM</li><li>XGBoost</li><li>Optuna</li><li>SHAP</li></ul>
+              <p class="pin-links"><a href="https://github.com/pddczpl/Home_Credit_Default_Risk" target="_blank" rel="noopener"><span lang="vi">Mã nguồn</span><span lang="en">Source</span> <span aria-hidden="true">↗</span></a></p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <p class="more"><a href="https://github.com/pddczpl?tab=repositories" target="_blank" rel="noopener"><span lang="vi">Các dự án khác trên GitHub</span><span lang="en">More on GitHub</span> <span aria-hidden="true">↗</span></a></p>
+    </section>
+
+    <!-- Experience: cards with a moving border -->
+    <section class="section" id="experience" aria-labelledby="experience-title">
+      <h2 class="heading" id="experience-title"><span lang="vi">Kinh nghiệm <em>và học vấn</em></span><span lang="en">Experience <em>and education</em></span></h2>
+      <div class="exp-grid">
+        <article class="exp">
+          <span class="exp-border" aria-hidden="true"></span>
+          <div class="exp-body">
+            <span class="exp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 5h10v2H7V9Zm0 4h6v-2"/></svg></span>
+            <div>
+              <h3><span lang="vi">Thực tập sinh AI Engineer, VinFast</span><span lang="en">AI engineer intern, VinFast</span></h3>
+              <p class="exp-when">11/2026 – 12/2026</p>
+              <p lang="vi">Cùng một bạn trong nhóm xây chatbot tra cứu NCAP và sinh file mô phỏng: agent gọi tool, RAG lai BM25 và embedding, hơn 9.500 test tự động chạy trên Windows và Linux trước mỗi lần gộp code.</p>
+              <p lang="en">With one teammate, built the NCAP lookup and simulation chatbot: a tool-calling agent, hybrid BM25 and embedding RAG, and more than 9,500 automated tests on Windows and Linux before every merge.</p>
+            </div>
+          </div>
+        </article>
+        <article class="exp">
+          <span class="exp-border" aria-hidden="true"></span>
+          <div class="exp-body">
+            <span class="exp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg></span>
+            <div>
+              <h3>AI Developer, freelance</h3>
+              <p class="exp-when">07/2025 – 09/2025</p>
+              <p lang="vi">Hệ thống thị giác máy tự chơi game: YOLOv11n nhận diện vật thể, phản xạ dưới 250 ms; một CNN nhỏ thay ResNet-18 phân loại 32 lớp ký tự, chính xác trên 95 %, trên 15.000 ảnh.</p>
+              <p lang="en">A computer-vision system that plays a game by itself: YOLOv11n detects objects and it reacts in under 250 ms; a small CNN replaced ResNet-18 to classify 32 character classes at over 95% accuracy, on 15,000 images.</p>
+            </div>
+          </div>
+        </article>
+        <article class="exp">
+          <span class="exp-border" aria-hidden="true"></span>
+          <div class="exp-body">
+            <span class="exp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-6 9.2V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.8l-6 3.3-6-3.3Z"/></svg></span>
+            <div>
+              <h3><span lang="vi">Chương trình AI thực chiến, Khóa IV</span><span lang="en">Applied AI Talent Program, intake IV</span></h3>
+              <p class="exp-when">09/2026 – 12/2026</p>
+              <p lang="vi">Vingroup và VinUni. Track 4: Perception for Autonomous Driving &amp; Robotics. 12 tuần toàn thời gian: nền tảng LLM, RAG, multi-agent; chuyên sâu thị giác máy, Kalman filter, sensor fusion; 6 tuần thực tập tại VinFast. Đã nhận chứng chỉ.</p>
+              <p lang="en">Vingroup and VinUni. Track 4: Perception for Autonomous Driving &amp; Robotics. 12 weeks full time: foundations in LLMs, RAG and multi-agent systems; computer vision, Kalman filters and sensor fusion; a 6-week internship at VinFast. Certificate received.</p>
+            </div>
+          </div>
+        </article>
+        <article class="exp">
+          <span class="exp-border" aria-hidden="true"></span>
+          <div class="exp-body">
+            <span class="exp-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h7a3 3 0 0 1 1 .2A3 3 0 0 1 13 4h7v15h-7a2 2 0 0 0-1 .3 2 2 0 0 0-1-.3H4V4Zm2 2v11h5l.1.1V7a1 1 0 0 0-1-1H6Zm8 0a1 1 0 0 0-1 1v10.1l.1-.1H18V6h-4Z"/></svg></span>
+            <div>
+              <h3><span lang="vi">Cử nhân Khoa học Máy tính, Đại học Thăng Long</span><span lang="en">BSc in Computer Science, Thang Long University</span></h3>
+              <p class="exp-when">Hà Nội</p>
+              <p lang="vi">Thêm chứng chỉ <a href="https://coursera.org/share/75ffff2976d40df560d771336347a38c" target="_blank" rel="noopener">Google Data Analytics</a> và <a href="https://coursera.org/share/bc0b475a764d1e367dca83b38477c725" target="_blank" rel="noopener">Google Business Intelligence</a> (Coursera, 2025). Tiếng Anh: TOEIC 670.</p>
+              <p lang="en">Also <a href="https://coursera.org/share/75ffff2976d40df560d771336347a38c" target="_blank" rel="noopener">Google Data Analytics</a> and <a href="https://coursera.org/share/bc0b475a764d1e367dca83b38477c725" target="_blank" rel="noopener">Google Business Intelligence</a> certificates (Coursera, 2025). English: TOEIC 670.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Approach: cards that light up with a dot matrix on hover -->
+    <section class="section" id="approach" aria-labelledby="approach-title">
+      <h2 class="heading" id="approach-title"><span lang="vi">Cách tôi <em>làm việc</em></span><span lang="en">How I <em>work</em></span></h2>
+      <div class="approach">
+        <article class="reveal-card" data-colors="59,130,246;139,92,246">
+          <canvas aria-hidden="true"></canvas>
+          <span class="corner c1" aria-hidden="true"></span><span class="corner c2" aria-hidden="true"></span><span class="corner c3" aria-hidden="true"></span><span class="corner c4" aria-hidden="true"></span>
+          <p class="phase"><span lang="vi">Bước 1</span><span lang="en">Step 1</span></p>
+          <div class="reveal-text">
+            <h3><span lang="vi">Đọc kỹ nguồn và câu hỏi</span><span lang="en">Read the sources and the questions</span></h3>
+            <p lang="vi">Trước khi viết code, tôi đọc tài liệu gốc và gom các câu hỏi thật của người dùng, để biết câu trả lời đúng trông như thế nào.</p>
+            <p lang="en">Before writing code I read the source documents and collect real questions from users, so I know what a right answer looks like.</p>
+          </div>
+        </article>
+        <article class="reveal-card" data-colors="236,72,153;232,121,249">
+          <canvas aria-hidden="true"></canvas>
+          <span class="corner c1" aria-hidden="true"></span><span class="corner c2" aria-hidden="true"></span><span class="corner c3" aria-hidden="true"></span><span class="corner c4" aria-hidden="true"></span>
+          <p class="phase"><span lang="vi">Bước 2</span><span lang="en">Step 2</span></p>
+          <div class="reveal-text">
+            <h3><span lang="vi">Code giữ con số, model giữ ngôn ngữ</span><span lang="en">Code keeps the numbers, the model keeps the language</span></h3>
+            <p lang="vi">Model hiểu câu hỏi và gọi tool; số liệu đến từ dữ liệu có trích dẫn, nên mọi câu trả lời đều kiểm lại được.</p>
+            <p lang="en">The model reads the question and calls tools; the numbers come from cited data, so every answer can be checked.</p>
+          </div>
+        </article>
+        <article class="reveal-card" data-colors="125,211,252;203,172,249">
+          <canvas aria-hidden="true"></canvas>
+          <span class="corner c1" aria-hidden="true"></span><span class="corner c2" aria-hidden="true"></span><span class="corner c3" aria-hidden="true"></span><span class="corner c4" aria-hidden="true"></span>
+          <p class="phase"><span lang="vi">Bước 3</span><span lang="en">Step 3</span></p>
+          <div class="reveal-text">
+            <h3><span lang="vi">Đo bằng test và bộ câu hỏi</span><span lang="en">Measure with tests and question sets</span></h3>
+            <p lang="vi">Mỗi thay đổi chạy qua test tự động và bộ câu hỏi có đáp án trước khi gộp, để chắc rằng nó không làm hỏng chỗ khác.</p>
+            <p lang="en">Every change runs through automated tests and a question set with known answers before it merges, so nothing else breaks.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Contact -->
+  <footer class="footer" id="contact">
+    <div class="grid-bg grid-bg-foot" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <h2 class="heading footer-heading"><span lang="vi">Sẵn sàng đưa <em>LLM</em> vào sản phẩm của bạn?</span><span lang="en">Ready to bring <em>LLMs</em> into your product?</span></h2>
+      <p class="footer-text" lang="vi">Tôi đang tìm vị trí AI Engineer làm về LLM, agent và RAG. Hãy gửi email hoặc gọi cho tôi.</p>
+      <p class="footer-text" lang="en">I am looking for an AI engineer role working on LLMs, agents and RAG. Email or call me.</p>
+      <div class="hero-actions">
+        <a class="magic" href="mailto:phandanhdattt@gmail.com"><span class="magic-spin" aria-hidden="true"></span><span class="magic-inner"><span lang="vi">Gửi email cho tôi</span><span lang="en">Email me</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3V5Zm2 2v.5l7 4.6 7-4.6V7H5Zm14 2.9-7 4.6-7-4.6V17h14V9.9Z"/></svg></span></a>
+        <a class="ghost" href="tel:+84383868402">0383 868 402</a>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <p>© 2026 Phan Danh Đạt. <span lang="vi">Bố cục và hiệu ứng theo mẫu portfolio của JS Mastery (Adrian Hajdin), dựng lại bằng HTML, CSS và JavaScript.</span><span lang="en">Layout and effects after the JS Mastery portfolio (Adrian Hajdin), rebuilt in plain HTML, CSS and JavaScript.</span></p>
+      <ul class="socials">
+        <li><a href="https://github.com/pddczpl" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a></li>
+        <li><a href="https://linkedin.com/in/czparklin" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a></li>
+        <li><a href="mailto:phandanhdattt@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3h15A2.5 2.5 0 0 1 22 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5v-13Zm2.3-.5 7.7 6.16L19.7 5H4.3ZM20 6.58l-7.38 5.9a1 1 0 0 1-1.24 0L4 6.58V18.5c0 .28.22.5.5.5h15a.5.5 0 0 0 .5-.5V6.58Z"/></svg></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>
